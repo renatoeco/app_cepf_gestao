@@ -7209,7 +7209,7 @@ if step_selecionado == "Beneficiários":
                 with col_m:
 
                     mulheres_jovens = st.number_input(
-                        "Mulheres – Jovens (até 24 anos)",
+                        "Mulheres – Jovens (15 a 24 anos)",
                         min_value=0,
                         step=1,
                         value=beneficiarios_quant["mulheres"]["jovens"],
@@ -7219,7 +7219,7 @@ if step_selecionado == "Beneficiários":
                 with col_h:
 
                     homens_jovens = st.number_input(
-                        "Homens – Jovens (até 24 anos)",
+                        "Homens – Jovens (15 a 24 anos)",
                         min_value=0,
                         step=1,
                         value=beneficiarios_quant["homens"]["jovens"],
@@ -7229,7 +7229,7 @@ if step_selecionado == "Beneficiários":
                 with col_nb:
 
                     nb_jovens = st.number_input(
-                        "Não-binários – Jovens (até 24 anos)",
+                        "Não-binários – Jovens (15 a 24 anos)",
                         min_value=0,
                         step=1,
                         value=beneficiarios_quant["nao_binarios"]["jovens"],
