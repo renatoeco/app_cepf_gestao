@@ -3673,7 +3673,7 @@ with indicadores:
             col_h1, col_h2, col_h3, col_h4, col_h5 = st.columns(colunas_indicadores)
 
             with col_h1:
-                st.markdown("**Indicadores do CEPF**")
+                st.markdown("**Indicadores**")
 
             with col_h2:
                 st.markdown("**Contribuição esperada**")
