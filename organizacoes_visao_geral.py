@@ -90,6 +90,32 @@ def editar_organizacao_dialog():
     # Coleção de organizações no MongoDB
     col_organizacoes = db["organizacoes"]
 
+
+    # ----------------------------------------------------------------------------------------------------
+    # MAPA DE CÓDIGOS DOS MUNICÍPIOS
+    # ----------------------------------------------------------------------------------------------------
+
+    # Relaciona o código IBGE da UF à respectiva sigla
+    sigla_por_codigo_uf = {
+        str(int(row["codigo_uf"])).zfill(2): row["sigla_uf"]
+        for _, row in df_ufs.iterrows()
+    }
+
+    # Relaciona o código IBGE do município ao nome formatado para exibição
+    mapa_municipio_codigo_label = {
+        int(row["codigo_municipio"]): (
+            f'{row["nome_municipio"]} - '
+            f'{sigla_por_codigo_uf.get(str(int(row["codigo_municipio"])).zfill(7)[:2], "")}'
+        )
+        for _, row in df_municipios.iterrows()
+    }
+
+    # Lista de códigos ordenada pelo nome formatado do município
+    opcoes_codigos_municipios = sorted(
+        mapa_municipio_codigo_label.keys(),
+        key=lambda codigo: mapa_municipio_codigo_label[codigo].lower()
+    )
+
     # ----------------------------------------------------------------------------------------------------
     # SELECTBOX PARA ESCOLHER A ORGANIZAÇÃO
     # ----------------------------------------------------------------------------------------------------
@@ -159,9 +185,12 @@ def editar_organizacao_dialog():
                     if org.get("uf") else ""
                 )
 
-                st.session_state.municipio_input = (
-                    org.get("municipio", {}).get("nome", "")
-                    if org.get("municipio") else ""
+                # Recupera o código IBGE do município
+                codigo_municipio = org.get("municipio", {}).get("codigo_municipio")
+
+                st.session_state.municipio_codigo_input = (
+                    int(codigo_municipio)
+                    if codigo_municipio is not None else None
                 )
 
                 st.session_state.cep_input = org.get("cep", "")
@@ -244,8 +273,11 @@ def editar_organizacao_dialog():
 
                 st.selectbox(
                     "Município *",
-                    options=lista_municipios,
-                    key="municipio_input",
+                    options=opcoes_codigos_municipios,
+                    format_func=lambda codigo: mapa_municipio_codigo_label[codigo],
+                    index=None,
+                    placeholder="Selecione o município",
+                    key="municipio_codigo_input",
                     width="stretch"
                 )
 
@@ -278,7 +310,7 @@ def editar_organizacao_dialog():
 
                 endereco = st.session_state.endereco_input.strip()
                 uf = st.session_state.uf_input
-                municipio_nome = st.session_state.municipio_input
+                municipio_codigo = st.session_state.municipio_codigo_input
                 cep_raw = st.session_state.cep_input.strip()
 
                 cep_limpo, cep_valido = limpar_e_validar_cep(cep_raw)
@@ -289,7 +321,7 @@ def editar_organizacao_dialog():
 
                 if not sigla_organizacao or not nome_organizacao or not cnpj \
                 or not email_geral or not endereco or not uf \
-                or not municipio_nome or not cep_raw:
+                or municipio_codigo is None or not cep_raw:
 
                     st.error("Todos os campos obrigatórios devem ser preenchidos.")
 
@@ -348,8 +380,9 @@ def editar_organizacao_dialog():
 
                         uf_doc = df_ufs[df_ufs["sigla_uf"] == uf].iloc[0]
 
+                        # Recupera os dados do município pelo código IBGE
                         municipio_doc = df_municipios[
-                            df_municipios["nome_municipio"] == municipio_nome
+                            df_municipios["codigo_municipio"].astype(int) == int(municipio_codigo)
                         ].iloc[0]
 
                         # -------------------------------------------------------------------------------------------------
