@@ -100,33 +100,41 @@ if not df_projetos.empty:
 
 
     # ------------------------------------------------------------------------------
-    # 4. Relaciona projetos aos padrinhos
+    # 4. Relaciona projetos aos padrinhos utilizando o ID do projeto
     # ------------------------------------------------------------------------------
 
-    # Seleciona apenas colunas necessárias
-    df_pessoas_proj = df_pessoas[["nome_completo", "projetos"]].copy()
+    # Seleciona apenas as colunas necessárias
+    df_pessoas_proj = df_pessoas[
+        ["nome_completo", "projetos_ids"]
+    ].copy()
 
-    # Garante que "projetos" seja sempre uma lista
-    df_pessoas_proj["projetos"] = df_pessoas_proj["projetos"].apply(
+    # Garante que "projetos_ids" seja sempre uma lista
+    df_pessoas_proj["projetos_ids"] = df_pessoas_proj["projetos_ids"].apply(
         lambda x: x if isinstance(x, list) else []
     )
 
-    # Cria uma linha por projeto (explode)
-    df_pessoas_proj = df_pessoas_proj.explode("projetos")
+    # Cria uma linha por projeto
+    df_pessoas_proj = df_pessoas_proj.explode("projetos_ids")
 
-    # Remove registros sem código de projeto
-    df_pessoas_proj = df_pessoas_proj.dropna(subset=["projetos"])
+    # Remove registros sem ID de projeto
+    df_pessoas_proj = df_pessoas_proj.dropna(subset=["projetos_ids"])
 
-    # Renomeia colunas para facilitar o merge
+    # Converte os ObjectIds para string
+    df_pessoas_proj["projetos_ids"] = df_pessoas_proj["projetos_ids"].astype(str)
+
+    # Converte os IDs dos projetos para string
+    df_projetos["_id"] = df_projetos["_id"].astype(str)
+
+    # Renomeia colunas para facilitar o relacionamento
     df_pessoas_proj = df_pessoas_proj.rename(columns={
-        "projetos": "codigo",
+        "projetos_ids": "_id",
         "nome_completo": "padrinho"
     })
 
-    # Agrupa padrinhos por projeto (caso haja mais de um)
+    # Agrupa padrinhos por projeto
     df_padrinhos = (
         df_pessoas_proj
-        .groupby("codigo")["padrinho"]
+        .groupby("_id")["padrinho"]
         .apply(lambda nomes: ", ".join(sorted(set(nomes))))
         .reset_index()
     )
@@ -134,7 +142,7 @@ if not df_projetos.empty:
     # Junta padrinhos ao dataframe de projetos
     df_projetos = df_projetos.merge(
         df_padrinhos,
-        on="codigo",
+        on="_id",
         how="left"
     )
 
