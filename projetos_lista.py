@@ -204,30 +204,62 @@ with col2:
     )
 
 st.write('')
-
-
-
-
-
-
-
-
 st.write('')
 
-# TÍTULO + TOGGLE 
+
+
+
+# TÍTULO + TOGGLE
 # Colunas lado a lado dentro do container
 col_titulo, col_toggle = st.columns([4, 1])
+
+# --- TOGGLE ---
+with col_toggle:
+    with st.container(horizontal=True, horizontal_alignment="right"):
+        st.write('')
+        ver_meus_projetos = st.toggle(
+            "Ver meus projetos",
+            False,
+        )
+
+
+# Identifica os projetos associados à pessoa logada
+projetos_ids = []
+
+if ver_meus_projetos:
+
+    pessoa = df_pessoas.loc[
+        df_pessoas["nome_completo"]
+            .fillna("")
+            .str.contains(st.session_state.nome, case=False)
+    ]
+
+    if pessoa.empty:
+        st.warning("Usuário não encontrado no cadastro de pessoas.")
+        st.stop()
+
+    projetos_ids = pessoa.iloc[0].get("projetos_ids", [])
+
+    if not isinstance(projetos_ids, list):
+        projetos_ids = []
 
 
 # --- TÍTULO ---
 with col_titulo:
-    if edital_selecionado == "Todos":
+
+    if ver_meus_projetos:
+        st.subheader("Meus projetos")
+
+        # Contagem de projetos associados ao usuário
+        total_projetos = len(
+            df_projetos[df_projetos["_id"].isin(projetos_ids)]
+        )
+
+    elif edital_selecionado == "Todos":
         st.subheader("Todos")
 
-        # Contagem de projetos
+        # Contagem geral de projetos
         total_projetos = len(df_projetos)
-        st.markdown(f"##### {total_projetos} projetos")
-
 
     else:
         nome_edital = df_editais.loc[
@@ -237,18 +269,14 @@ with col_titulo:
 
         st.subheader(f"{edital_selecionado} — {nome_edital}")
 
-        # Contagem de projetos
-        total_projetos = len(df_projetos[df_projetos['edital'] == edital_selecionado])
-        st.markdown(f"##### {total_projetos} projetos")
-        
+        # Contagem de projetos do edital selecionado
+        total_projetos = len(
+            df_projetos[df_projetos["edital"] == edital_selecionado]
+        )
 
-# --- TOGGLE ---
-with col_toggle:
-    st.write('')
-    ver_meus_projetos = st.toggle(
-        "Ver somente os meus projetos",
-        False,
-    )
+    st.markdown(f"##### {total_projetos} projetos")
+
+
 
 
 
@@ -272,28 +300,7 @@ if edital_selecionado != "Todos":
 # Filtrar somente os projetos da pessoa logada
 if ver_meus_projetos:
 
-    nome_usuario = st.session_state.nome
-
-    # Busca a pessoa logada no df_pessoas (nome CONTÉM o nome do usuário)
-    pessoa = df_pessoas.loc[
-        df_pessoas["nome_completo"]
-            .fillna("")
-            .str.contains(st.session_state.nome, case=False)
-    ]
-
-    # Busca a pessoa logada no df_pessoas
-    if pessoa.empty:
-        st.warning("Usuário não encontrado no cadastro de pessoas.")
-        st.stop()
-
-
-
-
-    # Pega a lista de ObjectIds dos projetos da primeira linha encontrada
-    projetos_ids = pessoa.iloc[0].get("projetos_ids", [])
-
-    # Garante que seja uma lista
-    if not isinstance(projetos_ids, list) or len(projetos_ids) == 0:
+    if not projetos_ids:
         st.divider()
         st.caption("Nenhum projeto associado a você.")
         st.stop()
@@ -303,14 +310,14 @@ if ver_meus_projetos:
         df_filtrado["_id"].isin(projetos_ids)
     ]
 
-
-
     if df_meus.empty:
         st.divider()
         st.caption("Nenhum projeto associado a você.")
         st.stop()
 
     df_filtrado = df_meus
+
+
 
 
 
