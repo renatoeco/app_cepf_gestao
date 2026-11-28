@@ -29,14 +29,6 @@ sidebar_projeto()
 
 
 
-###########################################################################################################
-# CONFIGURAÇÕES DO STREAMLIT
-###########################################################################################################
-
-
-
-
-
 
 ###########################################################################################################
 # CONEXÃO COM O BANCO DE DADOS MONGODB
@@ -761,10 +753,6 @@ def renderizar_card_alteracao(
 
 
 
-
-
-
-
 # ==================================================
 # Envia e-mail quando há nova solicitação de ajuste de alteração de atividade
 # ==================================================
@@ -940,8 +928,6 @@ def enviar_email_remanejamento_atividade(
 
 
 
-
-
 # ==================================================
 # Envia e-mail quando remanejamento de alteração de atividade é aprovado
 # ==================================================
@@ -1106,7 +1092,6 @@ def enviar_email_remanejamento_atividade_aprovado(
     """
 
     enviar_email(corpo_html, destinatarios, assunto)
-
 
 
 
@@ -1288,7 +1273,6 @@ def enviar_email_remanejamento_atividade_recusado(
 
 
 
-
 # ==================================================
 # Envia e-mail quando há nova solicitação de nova atividade
 # ==================================================
@@ -1402,7 +1386,6 @@ def enviar_email_nova_atividade(
     """
 
     enviar_email(corpo_html, destinatarios, assunto)
-
 
 
 
@@ -1568,9 +1551,6 @@ def enviar_email_nova_atividade_aprovada(
 
 
 
-
-
-
 # ==================================================
 # Envia e-mail quando solicitação de NOVA atividade é recusada
 # ==================================================
@@ -1715,7 +1695,6 @@ def enviar_email_nova_atividade_recusada(
     """
 
     enviar_email(corpo_html, destinatarios, assunto)
-
 
 
 
@@ -3545,7 +3524,7 @@ with indicadores:
         with st.container(horizontal=True, horizontal_alignment="right"):
             modo_edicao = st.toggle(
                 "Modo de edição",
-                key="editar_indicadores"
+                key=f"editar_indicadores_{id_projeto_atual}"
             )
 
     st.subheader("Indicadores do Portfólio")
@@ -3629,13 +3608,15 @@ with indicadores:
         st.write("")
 
 
+
         # --------------------------------------------------
         # INICIALIZA / NORMALIZA ESTADO
         # --------------------------------------------------
-        # Cria o estado na sessão para armazenar os valores
-        # dos indicadores já salvos no projeto
+        # Mantém um estado independente para cada projeto.
 
-        if "valores_indicadores" not in st.session_state:
+        chave_estado_indicadores = f"valores_indicadores_{id_projeto_atual}"
+
+        if chave_estado_indicadores not in st.session_state:
 
             indicadores_salvos = (
                 df_projeto["indicadores"].values[0]
@@ -3653,7 +3634,13 @@ with indicadores:
                     "resultado_final": item.get("resultado_final", "")
                 }
 
-            st.session_state.valores_indicadores = estado
+            st.session_state[chave_estado_indicadores] = estado
+
+        # Referência ao estado correspondente ao projeto atual.
+        valores_indicadores = st.session_state[chave_estado_indicadores]
+
+
+
 
 
         # --------------------------------------------------
@@ -3702,7 +3689,7 @@ with indicadores:
                 nome_indicador = ind["indicador"]
 
                 # Recupera dados existentes do indicador no estado
-                dados_atual = st.session_state.valores_indicadores.get(
+                dados_atual = valores_indicadores.get(
                     id_indicador,
                     {
                         "valor": 0,
@@ -3711,6 +3698,8 @@ with indicadores:
                         "resultado_final": ""
                     }
                 )
+
+
 
                 # Criação das colunas de inputs
                 col_check, col_valor, col_desc, col_res_int, col_res_final = st.columns(colunas_indicadores)
@@ -3723,8 +3712,8 @@ with indicadores:
 
                     marcado = st.checkbox(
                         nome_indicador,
-                        key=f"chk_{id_indicador}",
-                        value=id_indicador in st.session_state.valores_indicadores
+                        key=f"chk_{id_projeto_atual}_{id_indicador}",
+                        value=id_indicador in valores_indicadores
                     )
 
 
@@ -3739,7 +3728,7 @@ with indicadores:
                             "",
                             step=1,
                             value=dados_atual["valor"],
-                            key=f"num_{id_indicador}"
+                            key=f"num_{id_projeto_atual}_{id_indicador}"
                         )
 
 
@@ -3753,7 +3742,7 @@ with indicadores:
                         descricao = st.text_area(
                             "",
                             value=dados_atual["descricao"],
-                            key=f"desc_{id_indicador}",
+                            key=f"desc_{id_projeto_atual}_{id_indicador}",
                             height=80
                         )
 
@@ -3775,7 +3764,7 @@ with indicadores:
                                 )
                                 else 0
                             ),
-                            key=f"res_int_{id_indicador}"
+                            key=f"res_int_{id_projeto_atual}_{id_indicador}"
                         )
 
 
@@ -3796,7 +3785,7 @@ with indicadores:
                                 )
                                 else 0
                             ),
-                            key=f"res_fin_{id_indicador}"
+                            key=f"res_fin_{id_projeto_atual}_{id_indicador}"
                         )
 
 
@@ -3807,7 +3796,7 @@ with indicadores:
 
                 if marcado:
 
-                    st.session_state.valores_indicadores[id_indicador] = {
+                    valores_indicadores[id_indicador] = {
                         "valor": valor,
                         "descricao": descricao,
                         "resultado_intermediario": resultado_intermediario,
@@ -3816,7 +3805,7 @@ with indicadores:
 
                 else:
 
-                    st.session_state.valores_indicadores.pop(id_indicador, None)
+                    valores_indicadores.pop(id_indicador, None)
 
 
                 # --------------------------------------------------
@@ -3831,7 +3820,7 @@ with indicadores:
                         "Salvar",
                         icon=":material/save:",
                         type="secondary",
-                        key=f"save_{id_indicador}",
+                        key=f"save_{id_projeto_atual}_{id_indicador}",
                         width=200
                     )
 
