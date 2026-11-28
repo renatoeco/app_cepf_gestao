@@ -2009,10 +2009,11 @@ def render_registro_despesa(relatorio_numero, projeto, col_projetos):
 
                 pasta_projeto = obter_pasta_projeto(
                     servico,
+                    id_projeto_atual,
                     projeto["codigo"],
-                    projeto["sigla"]
+                    projeto["sigla"],
+                    col_projetos
                 )
-
                 pasta_financeiro = obter_pasta_relatos_financeiros(
                     servico,
                     pasta_projeto
@@ -2185,10 +2186,11 @@ def salvar_relato():
 
     pasta_projeto_id = obter_pasta_projeto(
         servico,
+        id_projeto_atual,
         codigo,
-        sigla
+        sigla,
+        col_projetos
     )
-
     pasta_relatos_id = obter_ou_criar_pasta(
         servico,
         "Relatos_atividades",
@@ -4381,8 +4383,10 @@ if step_selecionado == "Atividades":
 
                                         pasta_projeto_id = obter_pasta_projeto(
                                             servico,
+                                            id_projeto_atual,
                                             projeto["codigo"],
-                                            projeto["sigla"]
+                                            projeto["sigla"],
+                                            col_projetos
                                         )
 
                                         pasta_relatos_id = obter_ou_criar_pasta(
@@ -4707,8 +4711,10 @@ if step_selecionado == "Despesas":
                                 # --------------------------------------
                                 pasta_projeto = obter_pasta_projeto(
                                     servico,
+                                    id_projeto_atual,
                                     projeto["codigo"],
-                                    projeto["sigla"]
+                                    projeto["sigla"],
+                                    col_projetos
                                 )
 
                                 # --------------------------------------
@@ -5628,8 +5634,10 @@ if step_selecionado == "Despesas":
 
                                         pasta_proj = obter_pasta_projeto(
                                             servico,
+                                            id_projeto_atual,
                                             projeto["codigo"],
-                                            projeto["sigla"]
+                                            projeto["sigla"],
+                                            col_projetos
                                         )
 
                                         pasta_fin = obter_pasta_relatos_financeiros(
@@ -7718,15 +7726,16 @@ if step_selecionado == "Pesquisas":
                     # Pasta principal do projeto
                     pasta_projeto = obter_pasta_projeto(
                         servico,
+                        id_projeto_atual,
                         projeto["codigo"],
-                        projeto["sigla"]
+                        projeto["sigla"],
+                        col_projetos
                     )
 
                     # Pasta de pesquisas do projeto
                     pasta_pesquisas = obter_pasta_pesquisas(
                         servico,
-                        pasta_projeto,
-                        projeto["codigo"]
+                        pasta_projeto
                     )
 
                     # Mantém URL já existente caso não exista novo upload
@@ -8424,8 +8433,10 @@ if step_selecionado == "Formulário":
 
                     pasta_projeto_id = obter_pasta_projeto(
                         servico,
+                        id_projeto_atual,
                         projeto["codigo"],
-                        projeto["sigla"]
+                        projeto["sigla"],
+                        col_projetos
                     )
 
                     pasta_relatorios_id = obter_pasta_relatorios(

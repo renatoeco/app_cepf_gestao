@@ -1095,40 +1095,167 @@ def obter_ou_criar_pasta(servico, nome_pasta, id_pasta_pai):
     return pasta["id"]
 
 
-def obter_pasta_projeto(servico, codigo, sigla):
-    """
-    Retorna o ID da pasta do projeto no Google Drive.
-    Cria se não existir.
 
-    Usa session_state para evitar duplicação.
+
+
+def renomear_pasta_projeto(
+    servico,
+    id_projeto,
+    codigo_anterior,
+    sigla_anterior,
+    novo_codigo,
+    nova_sigla,
+    col_projetos
+):
+    """
+    Atualiza o nome da pasta principal do projeto no Google Drive.
+
+    Utiliza o ID da pasta armazenado no MongoDB. Para projetos que ainda
+    não possuem essa referência, procura a pasta pelo nome anterior.
+
+    Não cria pastas e não altera arquivos ou subpastas existentes.
     """
 
-    chave = f"pasta_projeto_{codigo}"
+    # Recupera os dados da pasta registrados no projeto.
+    projeto_db = col_projetos.find_one(
+        {"_id": id_projeto},
+        {"drive.pasta_projeto_id": 1}
+    )
+
+    if not projeto_db:
+        raise ValueError("Projeto não encontrado no MongoDB.")
+
+    pasta_id = projeto_db.get("drive", {}).get("pasta_projeto_id")
+
+    # Localiza a pasta existente para projetos ainda não migrados.
+    if not pasta_id:
+
+        nome_anterior = f"{codigo_anterior} - {sigla_anterior}"
+
+        nome_consulta = nome_anterior.replace("\\", "\\\\").replace("'", "\\'")
+
+        resultado = servico.files().list(
+            q=(
+                f"name='{nome_consulta}' and "
+                f"'{st.secrets['drive']['pasta_drive_projetos']}' in parents and "
+                f"mimeType='application/vnd.google-apps.folder' and trashed=false"
+            ),
+            fields="files(id)",
+            includeItemsFromAllDrives=True,
+            supportsAllDrives=True
+        ).execute()
+
+        pastas = resultado.get("files", [])
+
+        # Não cria uma pasta nova quando não existe uma pasta anterior.
+        if not pastas:
+            return False
+
+        # Evita renomear uma pasta incorreta em caso de duplicidade.
+        if len(pastas) > 1:
+            raise ValueError(
+                "Mais de uma pasta encontrada com o nome anterior do projeto."
+            )
+
+        pasta_id = pastas[0]["id"]
+
+        # Registra a referência permanente da pasta no MongoDB.
+        col_projetos.update_one(
+            {"_id": id_projeto},
+            {
+                "$set": {
+                    "drive.pasta_projeto_id": pasta_id
+                }
+            }
+        )
+
+    # Define o novo nome da pasta.
+    novo_nome = f"{novo_codigo} - {nova_sigla}"
+
+    # Renomeia a pasta existente, preservando seu ID e conteúdo.
+    servico.files().update(
+        fileId=pasta_id,
+        body={"name": novo_nome},
+        fields="id, name",
+        supportsAllDrives=True
+    ).execute()
+
+    return True
+
+
+
+
+def obter_pasta_projeto(servico, id_projeto, codigo, sigla, col_projetos):
+    """
+    Retorna o ID da pasta principal do projeto no Google Drive.
+
+    O ID da pasta é armazenado no MongoDB, permitindo sua identificação
+    independentemente de alterações no código ou na sigla do projeto.
+
+    Projetos sem referência cadastrada passam por uma migração automática:
+    a pasta existente é localizada pelo nome atual ou criada, caso necessário.
+    """
+
+    # Valida a identificação do projeto.
+    if not id_projeto:
+        raise ValueError("ID do projeto não informado.")
+
+    # Cache individualizado pelo ID permanente do projeto.
+    chave = f"pasta_projeto_{id_projeto}"
 
     if chave in st.session_state:
         return st.session_state[chave]
 
-    pasta_id = obter_ou_criar_pasta(
-        servico,
-        f"{codigo} - {sigla}",
-        st.secrets["drive"]["pasta_drive_projetos"]
+    # Recupera a referência da pasta já armazenada no MongoDB.
+    projeto_db = col_projetos.find_one(
+        {"_id": id_projeto},
+        {"drive.pasta_projeto_id": 1}
     )
 
+    if not projeto_db:
+        raise ValueError("Projeto não encontrado no MongoDB.")
+
+    pasta_id = (
+        projeto_db.get("drive", {}).get("pasta_projeto_id")
+    )
+
+    # Migração dos projetos que ainda não possuem o ID da pasta cadastrado.
+    if not pasta_id:
+
+        pasta_id = obter_ou_criar_pasta(
+            servico,
+            f"{codigo} - {sigla}",
+            st.secrets["drive"]["pasta_drive_projetos"]
+        )
+
+        # Registra somente a referência da pasta, preservando os demais dados.
+        col_projetos.update_one(
+            {"_id": id_projeto},
+            {
+                "$set": {
+                    "drive.pasta_projeto_id": pasta_id
+                }
+            }
+        )
+
+    # Armazena a referência na sessão.
     st.session_state[chave] = pasta_id
+
     return pasta_id
 
-
 # Função para obter o ID da pasta 'Locais' no Drive, para salvar os anexos dos locais.
+
 
 def obter_pasta_locais(servico, pasta_projeto_id):
     """
     Retorna o ID da subpasta 'Locais' dentro da pasta do projeto.
-
-    Também usa cache no session_state para evitar múltiplas criações.
+    Utiliza cache individualizado pelo ID da pasta principal.
     """
 
-    if "pasta_locais_id" in st.session_state:
-        return st.session_state["pasta_locais_id"]
+    chave = f"pasta_locais_{pasta_projeto_id}"
+
+    if chave in st.session_state:
+        return st.session_state[chave]
 
     pasta_id = obter_ou_criar_pasta(
         servico,
@@ -1136,8 +1263,13 @@ def obter_pasta_locais(servico, pasta_projeto_id):
         pasta_projeto_id
     )
 
-    st.session_state["pasta_locais_id"] = pasta_id
+    st.session_state[chave] = pasta_id
+
     return pasta_id
+
+
+
+
 
 
 def obter_pasta_extratos_bancarios(
@@ -1169,18 +1301,15 @@ def obter_pasta_extratos_bancarios(
     return pasta_id
 
 
-# Função para obter o ID da pasta 'Pesquisas' no Drive, para salvar os anexos das pesquisas.
-def obter_pasta_pesquisas(servico, pasta_projeto_id, codigo_projeto):
-    """
-    Retorna o ID da pasta 'Pesquisas' dentro da pasta do projeto.
 
-    - Cria a pasta se não existir
-    - Cache separado por projeto
-    - Garante parent válido
+
+def obter_pasta_pesquisas(servico, pasta_projeto_id):
+    """
+    Retorna o ID da subpasta 'Pesquisas' dentro da pasta do projeto.
+    Utiliza cache individualizado pelo ID da pasta principal.
     """
 
-    # Cache por projeto (NUNCA global)
-    chave = f"pasta_pesquisas_{codigo_projeto}"
+    chave = f"pasta_pesquisas_{pasta_projeto_id}"
 
     if chave in st.session_state:
         return st.session_state[chave]
@@ -1194,21 +1323,22 @@ def obter_pasta_pesquisas(servico, pasta_projeto_id, codigo_projeto):
         pasta_projeto_id
     )
 
-    # Guarda no session_state
     st.session_state[chave] = pasta_id
+
     return pasta_id
 
-# Função para obter o ID da pasta 'Relatos_atividades' no Drive, para salvar os anexos das atividades.
+
+
 def obter_pasta_relatos_atividades(servico, pasta_projeto_id):
     """
-    Retorna o ID da pasta 'Relatos_atividades' dentro da pasta do projeto.
-
-    - Cria a pasta se não existir
-    - Usa cache no session_state
+    Retorna o ID da subpasta 'Relatos_atividades' dentro da pasta do projeto.
+    Utiliza cache individualizado pelo ID da pasta principal.
     """
 
-    if "pasta_relatos_atividades_id" in st.session_state:
-        return st.session_state["pasta_relatos_atividades_id"]
+    chave = f"pasta_relatos_atividades_{pasta_projeto_id}"
+
+    if chave in st.session_state:
+        return st.session_state[chave]
 
     pasta_id = obter_ou_criar_pasta(
         servico,
@@ -1216,8 +1346,11 @@ def obter_pasta_relatos_atividades(servico, pasta_projeto_id):
         pasta_projeto_id
     )
 
-    st.session_state["pasta_relatos_atividades_id"] = pasta_id
+    st.session_state[chave] = pasta_id
+
     return pasta_id
+
+
 
 
 def obter_pasta_relatos_financeiros(servico, pasta_projeto_id):
@@ -1248,16 +1381,17 @@ def obter_pasta_relatorios(servico, pasta_projeto_id):
     return pasta_id
 
 
+
 def obter_pasta_recibos(servico, pasta_projeto_id):
     """
     Retorna o ID da subpasta 'Recibos' dentro da pasta do projeto.
-    Cria se não existir.
-
-    Usa cache no session_state para evitar múltiplas criações.
+    Utiliza cache individualizado pelo ID da pasta principal.
     """
 
-    if "pasta_recibos_id" in st.session_state:
-        return st.session_state["pasta_recibos_id"]
+    chave = f"pasta_recibos_{pasta_projeto_id}"
+
+    if chave in st.session_state:
+        return st.session_state[chave]
 
     pasta_id = obter_ou_criar_pasta(
         servico,
@@ -1265,20 +1399,25 @@ def obter_pasta_recibos(servico, pasta_projeto_id):
         pasta_projeto_id
     )
 
-    st.session_state["pasta_recibos_id"] = pasta_id
+    st.session_state[chave] = pasta_id
+
     return pasta_id
+
+
+
 
 # Função para obter o ID da pasta 'Planos_mitigacao' no Drive.
 
 def obter_pasta_planos_mitigacao(servico, pasta_projeto_id):
     """
     Retorna o ID da subpasta 'Planos_mitigacao' dentro da pasta do projeto.
-
-    Também utiliza cache no session_state para evitar múltiplas buscas/criações.
+    Utiliza cache individualizado pelo ID da pasta principal.
     """
 
-    if "pasta_planos_mitigacao_id" in st.session_state:
-        return st.session_state["pasta_planos_mitigacao_id"]
+    chave = f"pasta_planos_mitigacao_{pasta_projeto_id}"
+
+    if chave in st.session_state:
+        return st.session_state[chave]
 
     pasta_id = obter_ou_criar_pasta(
         servico,
@@ -1286,9 +1425,12 @@ def obter_pasta_planos_mitigacao(servico, pasta_projeto_id):
         pasta_projeto_id
     )
 
-    st.session_state["pasta_planos_mitigacao_id"] = pasta_id
+    st.session_state[chave] = pasta_id
 
     return pasta_id
+
+
+
 
 
 

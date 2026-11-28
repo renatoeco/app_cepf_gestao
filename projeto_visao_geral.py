@@ -10,7 +10,8 @@ from funcoes_auxiliares import (
     obter_ou_criar_pasta,
     obter_pasta_projeto,
     enviar_arquivo_drive,
-    gerar_link_drive
+    gerar_link_drive,
+    renomear_pasta_projeto
 )
 
 
@@ -1206,8 +1207,10 @@ if not editar_cadastro:
 
                     pasta_id = obter_pasta_projeto(
                         servico_drive,
+                        id_projeto_atual,
                         df_projeto["codigo"].values[0],
-                        sigla
+                        sigla,
+                        col_projetos
                     )
 
 
@@ -1362,8 +1365,10 @@ if not editar_cadastro:
                                 # Obtém (ou cria) a pasta do projeto
                                 pasta_id = obter_pasta_projeto(
                                     servico_drive,
+                                    id_projeto_atual,
                                     df_projeto["codigo"].values[0],
-                                    sigla
+                                    sigla,
+                                    col_projetos
                                 )
 
                                 # Estrutura mínima do contato para a função
@@ -1840,10 +1845,48 @@ else:
 
                     else:
                         with st.spinner("Salvando alterações..."):
-         
 
+                            # --------------------------------------------------
+                            # ATUALIZAÇÃO DO NOME DA PASTA NO GOOGLE DRIVE
+                            # --------------------------------------------------
 
-                            # Atualizações na coleção de Projetos
+                            codigo_anterior = projeto.get("codigo", "")
+                            sigla_anterior = projeto.get("sigla", "")
+
+                            # Verifica se houve alteração no código ou na sigla.
+                            if (
+                                codigo != codigo_anterior
+                                or sigla != sigla_anterior
+                            ):
+
+                                try:
+
+                                    # Conecta ao Google Drive somente quando necessário.
+                                    servico_drive = obter_servico_drive()
+
+                                    # Renomeia a pasta existente, preservando seu conteúdo.
+                                    renomear_pasta_projeto(
+                                        servico=servico_drive,
+                                        id_projeto=projeto_id,
+                                        codigo_anterior=codigo_anterior,
+                                        sigla_anterior=sigla_anterior,
+                                        novo_codigo=codigo,
+                                        nova_sigla=sigla,
+                                        col_projetos=col_projetos
+                                    )
+
+                                except Exception:
+                                    st.error(
+                                        "Não foi possível atualizar o nome da pasta "
+                                        "do projeto no Google Drive. "
+                                        "As alterações cadastrais não foram salvas."
+                                    )
+                                    st.stop()
+
+                            # --------------------------------------------------
+                            # ATUALIZAÇÕES NA COLEÇÃO DE PROJETOS
+                            # --------------------------------------------------
+
                             col_projetos.update_one(
                                 {"_id": projeto_id},
                                 {
@@ -1857,8 +1900,6 @@ else:
                                         "duracao": duracao,
                                         "data_inicio_contrato": data_inicio.strftime("%d/%m/%Y"),
                                         "data_fim_contrato": data_fim.strftime("%d/%m/%Y"),
-                   
-    
                                     }
                                 }
                             )
@@ -2326,8 +2367,10 @@ else:
 
                             pasta_projeto = obter_pasta_projeto(
                                 servico,
+                                id_projeto_atual,
                                 projeto["codigo"],
-                                projeto["sigla"]
+                                projeto["sigla"],
+                                col_projetos
                             )
 
                             # =====================================================

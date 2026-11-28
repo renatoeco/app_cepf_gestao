@@ -3781,8 +3781,10 @@ if usuario_interno:
 
         pasta_projeto_id = obter_pasta_projeto(
             servico_drive,
+            id_projeto_atual,
             projeto["codigo"],
-            projeto["sigla"]
+            projeto["sigla"],
+            col_projetos
         )
 
         pasta_recibos_id = obter_pasta_recibos(
