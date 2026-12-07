@@ -1840,7 +1840,7 @@ def render_registro_despesa(relatorio_numero, projeto, col_projetos):
         with col2:
             valor_unitario = st.number_input(
                 "Valor unitário (reais) *",
-                min_value=0.0,
+                # min_value=0.0,
                 format="%.2f",
                 key=f"desp_vunit_{form_key}"
             )
@@ -1848,7 +1848,7 @@ def render_registro_despesa(relatorio_numero, projeto, col_projetos):
         with col3:
             valor = st.number_input(
                 "Valor total (reais) *",
-                min_value=0.0,
+                # min_value=0.0,
                 format="%.2f",
                 key=f"desp_valor_{form_key}"
             )
@@ -1909,10 +1909,11 @@ def render_registro_despesa(relatorio_numero, projeto, col_projetos):
             if quantidade <= 0:
                 erros_campos.append("Quantidade")
 
-            if valor_unitario <= 0:
-                erros_campos.append("Valor unitário (reais)")
+            # if valor_unitario <= 0:
+            #     erros_campos.append("Valor unitário (reais)")
 
-            if not valor or valor <= 0:
+            # if not valor or valor <= 0:
+            if not valor:
                 erros_campos.append("Valor total (reais)")
 
             # -------------------------------
