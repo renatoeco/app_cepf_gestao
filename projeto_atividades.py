@@ -3724,13 +3724,13 @@ with indicadores:
 
                     if marcado:
 
-                        valor = st.number_input(
-                            "",
-                            step=1,
-                            value=dados_atual["valor"],
-                            key=f"num_{id_projeto_atual}_{id_indicador}"
-                        )
 
+                        valor = float(st.number_input(
+                            "",
+                            step=0.1,
+                            value=float(dados_atual["valor"]),
+                            key=f"num_{id_projeto_atual}_{id_indicador}"
+                        ))
 
                 # --------------------------------------------------
                 # DESCRIÇÃO DA CONTRIBUIÇÃO
@@ -3754,18 +3754,19 @@ with indicadores:
 
                     if marcado:
 
-                        resultado_intermediario = st.number_input(
+
+                        resultado_intermediario = float(st.number_input(
                             "",
-                            step=1,
-                            value=(
+                            step=0.1,
+                            value=float(
                                 dados_atual.get("resultado_intermediario")
                                 if isinstance(
                                     dados_atual.get("resultado_intermediario"), (int, float)
                                 )
-                                else 0
+                                else 0.0
                             ),
                             key=f"res_int_{id_projeto_atual}_{id_indicador}"
-                        )
+                        ))
 
 
                 # --------------------------------------------------
@@ -3775,19 +3776,18 @@ with indicadores:
 
                     if marcado:
 
-                        resultado_final = st.number_input(
+                        resultado_final = float(st.number_input(
                             "",
-                            step=1,
-                            value=(
+                            step=0.1,
+                            value=float(
                                 dados_atual.get("resultado_final")
                                 if isinstance(
                                     dados_atual.get("resultado_final"), (int, float)
                                 )
-                                else 0
+                                else 0.0
                             ),
                             key=f"res_fin_{id_projeto_atual}_{id_indicador}"
-                        )
-
+                        ))
 
                 # --------------------------------------------------
                 # ATUALIZA ESTADO DA SESSÃO
