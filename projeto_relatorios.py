@@ -5346,7 +5346,7 @@ if step_selecionado == "Despesas":
                     with col3:
                         valor_unitario = st.number_input(
                             "Valor unitário (R$) *",
-                            min_value=0.0,
+                            # min_value=0.0,
                             value=float(lanc.get("valor_unitario", 0)),
                             format="%.2f",
                             key=f"edit_vunit_{id_despesa}"
@@ -5355,7 +5355,7 @@ if step_selecionado == "Despesas":
                     with col4:
                         valor = st.number_input(
                             "Valor total (R$) *",
-                            min_value=0.0,
+                            # min_value=0.0,
                             value=float(lanc.get("valor_despesa", 0)),
                             format="%.2f",
                             key=f"edit_valor_{id_despesa}"
@@ -5459,10 +5459,10 @@ if step_selecionado == "Despesas":
                                 if quantidade <= 0:
                                     erros_campos.append("Quantidade")
 
-                                if valor_unitario <= 0:
+                                if not valor_unitario:
                                     erros_campos.append("Valor unitário (R$)")
 
-                                if not valor or valor <= 0:
+                                if not valor:
                                     erros_campos.append("Valor total (R$)")
 
                                 if not descricao or not descricao.strip():
@@ -5515,7 +5515,7 @@ if step_selecionado == "Despesas":
                                 # CONSISTÊNCIA (CÁLCULO)
                                 # -------------------------------
 
-                                if quantidade > 0 and valor_unitario > 0 and valor > 0:
+                                if quantidade > 0:
 
                                     valor_calculado = round(quantidade * valor_unitario, 2)
                                     valor_informado = round(valor, 2)
