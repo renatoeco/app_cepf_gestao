@@ -5109,9 +5109,10 @@ if step_selecionado == "Despesas":
                             f"{categoria_nome} - {nome_despesa}"
                         )
 
-                    st.write(
-                        f"**{id_despesa.upper()}:** "
-                        f"{lanc.get('descricao_despesa')}"
+                    st.markdown(
+                        f"<strong>{id_despesa.upper()}:</strong> "
+                        f"{lanc.get('descricao_despesa', '').replace('$', r'\$')}",
+                        unsafe_allow_html=True
                     )
 
                     col1, col2 = st.columns(2)
