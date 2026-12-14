@@ -20,6 +20,47 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr
 
+import st_yled
+from uuid import uuid4
+
+
+
+
+def configurar_containers_cinza():
+    """
+    Configura o arredondamento e o espaçamento interno dos containers.
+    """
+
+    st.markdown("""
+        <style>
+            /* Containers personalizados */
+            div[data-testid="stVerticalBlock"][class*="st-key-container_cinza"] {
+                border-radius: 0.5rem !important;
+                padding: 1rem !important;
+                box-sizing: border-box;
+                box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.1);
+                # box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.1), 0 6px 20px 0 rgba(0, 0, 0, 0.1);
+
+            }
+        </style>
+    """, unsafe_allow_html=True)
+
+
+def container_cinza(width="stretch"):
+    """
+    Cria um container com fundo personalizado, borda e largura configurável.
+    """
+
+    return st_yled.container(
+        key=f"container_cinza_{uuid4().hex}",
+        width=width,
+        background_color="#fefefe",
+        border_style="solid",
+        border_color="#d0d0d0",
+        border_width="1px",
+    )
+
+
 
 
 

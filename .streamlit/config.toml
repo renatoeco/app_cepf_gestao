@@ -4,11 +4,21 @@
 maxUploadSize = 100
 
 
-[theme.light]
-primaryColor = "#2F5AA1"
+[theme]
+# Cor principal dos componentes
+primaryColor = "#1e5aa6"
 
-[theme.dark]
-primaryColor = "#2F5AA1"
+# Cor de fundo principal do aplicativo
+backgroundColor = "#fafafa"
 
-[client]
-toolbarMode="viewer"
+# Cor de fundo secundária (containers, cards e áreas auxiliares)
+secondaryBackgroundColor = "#f1f2f6"
+
+
+# Fonte principal
+font = "Alegreya Sans:https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;600;700;800&display=swap"
+
+# Fonte dos títulos 
+#headingFont = "Poppins:https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+
+

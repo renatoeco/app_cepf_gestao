@@ -4,15 +4,21 @@ import time
 import random  
 import smtplib  
 from email.mime.text import MIMEText  
-from funcoes_auxiliares import conectar_mongo_cepf_gestao  # Função personalizada para conectar ao MongoDB
 import bcrypt
 from email.utils import formataddr
-
+import base64
+from funcoes_auxiliares import (
+    container_cinza,
+    configurar_containers_cinza,
+    conectar_mongo_cepf_gestao
+)  
 
 
 
 # Configurar o streamlit para tela wide
 st.set_page_config(layout="wide", page_title="Veredas - IEB", page_icon=":material/login:")
+
+configurar_containers_cinza()
 
 
 
@@ -308,104 +314,277 @@ def recuperar_senha_dialog():
 # TELA DE LOGIN
 ##############################################################################################################
 
+
 def login():
 
-    # st.image("images/logo_ISPN_horizontal_ass.png", width=300)
+    # ##############################################################################################################
+    # CONFIGURAÇÕES DE ESTILO DA TELA DE LOGIN
+    # ##############################################################################################################
+
+    # Carrega a imagem de fundo da tela de autenticação.
+    with open("images/img_login_veredas_gestao.jpeg", "rb") as arquivo:
+        imagem_base64 = base64.b64encode(arquivo.read()).decode("utf-8")
+
+    # Define os estilos exclusivos da tela de autenticação.
+    st.markdown(f"""
+    <div id="login-page-marker"></div>
+
+    <style>
+
+    /* Esconde o cabeçalho */
+    .stApp:has(#login-page-marker) header {{
+        visibility: hidden;
+    }}
+
+    /* Imagem de fundo */
+    .stApp:has(#login-page-marker) {{
+        background-image:
+            linear-gradient(rgba(0,0,0,.15), rgba(0,0,0,.15)),
+            url("data:image/jpeg;base64,{imagem_base64}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }}
+
+    /* Remove espaçamentos externos */
+    .stApp:has(#login-page-marker) .block-container {{
+        padding-top: 15vh;
+        padding-bottom: 0;
+        padding-left: 0;
+        padding-right: 0;
+        max-width: 100%;
+    }}
+
+    </style>
+    """, unsafe_allow_html=True)
+
+
+    # ##############################################################################################################
+    # FORMULÁRIO DE LOGIN
+    # ##############################################################################################################
+
+    # Centraliza o cartão de autenticação.
+    with st.container(horizontal=True, horizontal_alignment="center"):
+
+        with container_cinza(width=350):
+
+            # Logo institucional centralizada.
+            with st.container(horizontal=True, horizontal_alignment="center"):
+                st.image("images/ieb_logo.svg", width=270)
+
+            st.write("")
+
+            # Identificação do sistema.
+            st.markdown(
+                """
+                <h2 style="text-align: center; color: slategray; font-size: 1.6rem;">
+                    Veredas - Gestão de Projetos
+                </h2>
+                """,
+                unsafe_allow_html=True
+            )
+
+            st.write("")
+
+            # Formulário de autenticação.
+            with st.form("login_form", border=False):
+
+                # Campo de e-mail.
+                email_input = st.text_input("E-mail", width="stretch")
+
+                # Campo de senha.
+                password = st.text_input(
+                    "Senha",
+                    type="password",
+                    width="stretch"
+                )
+
+                # Autenticação.
+                if st.form_submit_button(
+                    "Entrar",
+                    type="primary",
+                    width="stretch"
+                ):
+
+                    # Busca apenas pelo e-mail.
+                    usuario_encontrado = col_pessoas.find_one({
+                        "e_mail": {
+                            "$regex": f"^{email_input.strip()}$",
+                            "$options": "i"
+                        }
+                    })
+
+                    # Salva o e-mail para possível recuperação de senha.
+                    st.session_state["email_para_recuperar"] = email_input.strip()
+
+                    if usuario_encontrado:
+
+                        senha_hash = usuario_encontrado.get("senha")
+
+                        # Verifica a senha armazenada.
+                        if (
+                            isinstance(senha_hash, bytes)
+                            and bcrypt.checkpw(
+                                password.encode("utf-8"),
+                                senha_hash
+                            )
+                        ):
+
+                            # Verifica o status do usuário.
+                            if usuario_encontrado.get("status", "").lower() != "ativo":
+
+                                with st.container(width="stretch"):
+                                    st.error(
+                                        "Usuário inativo. Entre em contato com a equipe do CEPF."
+                                    )
+
+                                st.stop()
+
+                            # Recupera o tipo de usuário.
+                            tipo_usuario = usuario_encontrado.get("tipo_usuario", "")
+
+                            # Registra a autenticação.
+                            st.session_state["logged_in"] = True
+                            st.session_state["tipo_usuario"] = tipo_usuario
+                            st.session_state["nome"] = usuario_encontrado.get("nome_completo")
+                            st.session_state["id_usuario"] = usuario_encontrado.get("_id")
+                            st.session_state["projetos"] = usuario_encontrado.get("projetos_ids", [])
+
+                            # Reinicia a aplicação.
+                            st.rerun()
+
+                        else:
+                            st.error("E-mail ou senha inválidos!")
+
+                    else:
+                        st.error("E-mail ou senha inválidos!")
+
+            st.write("")
+
+            # Botões auxiliares.
+            with st.container(
+                horizontal=True,
+                horizontal_alignment="center",
+                gap="small"
+            ):
+
+                # Recuperação de senha.
+                st.button(
+                    "Esqueci a senha",
+                    key="forgot_password",
+                    type="tertiary",
+                    on_click=recuperar_senha_dialog
+                )
+
+                # Primeiro acesso.
+                st.button(
+                    "Primeiro acesso",
+                    key="primeiro_acesso",
+                    type="tertiary",
+                    on_click=primeiro_acesso_dialog
+                )
+
+
+
+# def login():
+
+#     # st.image("images/logo_ISPN_horizontal_ass.png", width=300)
     
-    # Exibe o logo
-    container_logo = st.container(horizontal=True, horizontal_alignment="center")
-    container_logo.image("images/ieb_logo.svg", width=300)
+#     # Exibe o logo
+#     container_logo = st.container(horizontal=True, horizontal_alignment="center")
+#     container_logo.image("images/ieb_logo.svg", width=300)
 
-    st.write('')
-    st.write('')
-    st.write('')
-    st.write('')
-    st.write('')
+#     st.write('')
+#     st.write('')
+#     st.write('')
+#     st.write('')
+#     st.write('')
 
-    # CSS para centralizar e estilizar
-    st.markdown(
-        """
-        <h2 style='text-align: center; color: slategray; font-size: 3rem'>
-            Veredas - Gestão de Projetos
-        </h2>
-        """,
-        unsafe_allow_html=True
-    )
+#     # CSS para centralizar e estilizar
+#     st.markdown(
+#         """
+#         <h2 style='text-align: center; color: slategray; font-size: 3rem'>
+#             Veredas - Gestão de Projetos
+#         </h2>
+#         """,
+#         unsafe_allow_html=True
+#     )
 
-    # Pula 7 linhas
-    for _ in range(7):
-        st.write('')
+#     # Pula 7 linhas
+#     for _ in range(7):
+#         st.write('')
 
-    esq, centro, dir = st.columns([4, 2, 4])
+#     esq, centro, dir = st.columns([4, 2, 4])
 
-    with centro.form("login_form", border=False):
-        # Campo de e-mail
-        email_input = st.text_input("E-mail", width="stretch")
+#     with centro.form("login_form", border=False):
+#         # Campo de e-mail
+#         email_input = st.text_input("E-mail", width="stretch")
 
-        # Campo de senha
-        password = st.text_input("Senha", type="password", width="stretch")
+#         # Campo de senha
+#         password = st.text_input("Senha", type="password", width="stretch")
 
-        if st.form_submit_button("Entrar", type="primary"):
-            # Busca apenas pelo e-mail
-            usuario_encontrado = col_pessoas.find_one({
-                "e_mail": {"$regex": f"^{email_input.strip()}$", "$options": "i"}
-            })
+#         if st.form_submit_button("Entrar", type="primary"):
+#             # Busca apenas pelo e-mail
+#             usuario_encontrado = col_pessoas.find_one({
+#                 "e_mail": {"$regex": f"^{email_input.strip()}$", "$options": "i"}
+#             })
 
-            # Salva o email para possível recuperação de senha
-            st.session_state["email_para_recuperar"] = email_input.strip()
+#             # Salva o email para possível recuperação de senha
+#             st.session_state["email_para_recuperar"] = email_input.strip()
 
-            if usuario_encontrado:
-                senha_hash = usuario_encontrado.get("senha")
+#             if usuario_encontrado:
+#                 senha_hash = usuario_encontrado.get("senha")
 
-                # Forma segura: só aceita hashes válidos (bytes)
-                if isinstance(senha_hash, bytes) and bcrypt.checkpw(password.encode("utf-8"), senha_hash):
-                    if usuario_encontrado.get("status", "").lower() != "ativo":
-                        with st.container(width="stretch"):
-                            st.error("Usuário inativo. Entre em contato com o a equipe do CEPF.")
+#                 # Forma segura: só aceita hashes válidos (bytes)
+#                 if isinstance(senha_hash, bytes) and bcrypt.checkpw(password.encode("utf-8"), senha_hash):
+#                     if usuario_encontrado.get("status", "").lower() != "ativo":
+#                         with st.container(width="stretch"):
+#                             st.error("Usuário inativo. Entre em contato com o a equipe do CEPF.")
 
-                        st.stop()
+#                         st.stop()
 
-                    # tipo_usuario = usuario_encontrado.get("tipo_usuario", [])
-                    tipo_usuario = usuario_encontrado.get("tipo_usuario", "")
-
-
-                    # Autentica
-                    st.session_state["logged_in"] = True
-                    st.session_state["tipo_usuario"] = tipo_usuario
-                    st.session_state["nome"] = usuario_encontrado.get("nome_completo")
-                    # st.session_state["cpf"] = usuario_encontrado.get("CPF")
-                    st.session_state["id_usuario"] = usuario_encontrado.get("_id")
-                    st.session_state["projetos"] = usuario_encontrado.get("projetos_ids", [])
-                    st.rerun()
-                else:
-                    # Senha inválida ou não hashada corretamente
-                    st.error("E-mail ou senha inválidos!", width=300)
-            else:
-                st.error("E-mail ou senha inválidos!", width=300)
-
-        st.write('')
-        st.write('')
+#                     # tipo_usuario = usuario_encontrado.get("tipo_usuario", [])
+#                     tipo_usuario = usuario_encontrado.get("tipo_usuario", "")
 
 
-    with centro.container(horizontal=True, horizontal_alignment="left", gap="large"):
+#                     # Autentica
+#                     st.session_state["logged_in"] = True
+#                     st.session_state["tipo_usuario"] = tipo_usuario
+#                     st.session_state["nome"] = usuario_encontrado.get("nome_completo")
+#                     # st.session_state["cpf"] = usuario_encontrado.get("CPF")
+#                     st.session_state["id_usuario"] = usuario_encontrado.get("_id")
+#                     st.session_state["projetos"] = usuario_encontrado.get("projetos_ids", [])
+#                     st.rerun()
+#                 else:
+#                     # Senha inválida ou não hashada corretamente
+#                     st.error("E-mail ou senha inválidos!", width=300)
+#             else:
+#                 st.error("E-mail ou senha inválidos!", width=300)
 
-        # Botão para recuperar senha
-        st.button(
-            "Esqueci a senha", 
-            key="forgot_password", 
-            type="tertiary", 
-            on_click=recuperar_senha_dialog
-        )
+#         st.write('')
+#         st.write('')
+
+
+#     with centro.container(horizontal=True, horizontal_alignment="left", gap="large"):
+
+#         # Botão para recuperar senha
+#         st.button(
+#             "Esqueci a senha", 
+#             key="forgot_password", 
+#             type="tertiary", 
+#             on_click=recuperar_senha_dialog
+#         )
 
         
 
-        # Botão de primeiro acesso
-        st.button(
-            "Primeiro acesso", 
-            key="primeiro_acesso", 
-            type="tertiary", 
-            on_click=primeiro_acesso_dialog
-        )
+#         # Botão de primeiro acesso
+#         st.button(
+#             "Primeiro acesso", 
+#             key="primeiro_acesso", 
+#             type="tertiary", 
+#             on_click=primeiro_acesso_dialog
+#         )
 
 
 
