@@ -1,5 +1,12 @@
 import streamlit as st
-from funcoes_auxiliares import conectar_mongo_cepf_gestao, calcular_status_projetos, registrar_estatistica_sessao, verificar_envio_lembrete_eventos
+from funcoes_auxiliares import (
+    conectar_mongo_cepf_gestao, 
+    calcular_status_projetos, 
+    registrar_estatistica_sessao, 
+    verificar_envio_lembrete_eventos,
+    logo_sidebar
+)
+    
 import plotly.express as px
 import pandas as pd
 import datetime
@@ -17,7 +24,7 @@ if not st.session_state.get("logged_in"):
     st.stop()
 
 
-# sidebar_equipe()
+
 
 
 ###########################################################################################################
@@ -190,7 +197,7 @@ verificar_envio_lembrete_eventos(
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
 
 
 # Título da página

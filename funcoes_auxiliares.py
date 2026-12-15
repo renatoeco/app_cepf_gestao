@@ -25,6 +25,14 @@ from uuid import uuid4
 
 
 
+# Logo do sidebar
+def logo_sidebar():
+    """
+    Exibe o logo no sidebar.
+    """
+    st.logo("images/logo_login_gestao_big.png", size='large')
+
+
 
 def configurar_containers_cinza():
     """
@@ -36,7 +44,7 @@ def configurar_containers_cinza():
         <style>
             /* Espaçamento interno dos containers personalizados */
             div[class*="st-key-container_cinza"] {
-                padding: 40px !important;
+                padding: 30px !important;
                 box-sizing: border-box;
                 border-radius: 1rem !important;
                 box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.1);

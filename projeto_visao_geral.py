@@ -11,7 +11,8 @@ from funcoes_auxiliares import (
     obter_pasta_projeto,
     enviar_arquivo_drive,
     gerar_link_drive,
-    renomear_pasta_projeto
+    renomear_pasta_projeto,
+    logo_sidebar
 )
 
 
@@ -310,7 +311,7 @@ df_projeto = df_projeto.merge(
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
 
 
 # Código e Sigla do projeto
