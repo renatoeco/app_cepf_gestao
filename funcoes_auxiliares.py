@@ -31,19 +31,21 @@ def configurar_containers_cinza():
     Configura o arredondamento e o espaçamento interno dos containers.
     """
 
+
     st.markdown("""
         <style>
-            /* Containers personalizados */
-            div[data-testid="stVerticalBlock"][class*="st-key-container_cinza"] {
-                border-radius: 0.5rem !important;
-                padding: 1rem !important;
+            /* Espaçamento interno dos containers personalizados */
+            div[class*="st-key-container_cinza"] {
+                padding: 40px !important;
                 box-sizing: border-box;
+                border-radius: 1rem !important;
                 box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.1);
-                # box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.1), 0 6px 20px 0 rgba(0, 0, 0, 0.1);
-
             }
         </style>
     """, unsafe_allow_html=True)
+
+
+
 
 
 def container_cinza(width="stretch"):

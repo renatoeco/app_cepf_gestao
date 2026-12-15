@@ -367,24 +367,13 @@ def login():
     # Centraliza o cartão de autenticação.
     with st.container(horizontal=True, horizontal_alignment="center"):
 
-        with container_cinza(width=350):
+        with container_cinza(width=400):
 
             # Logo institucional centralizada.
             with st.container(horizontal=True, horizontal_alignment="center"):
-                st.image("images/ieb_logo.svg", width=270)
+                st.image("images/logo_login_gestao.png", width=350)
 
             st.write("")
-
-            # Identificação do sistema.
-            st.markdown(
-                """
-                <h2 style="text-align: center; color: slategray; font-size: 1.6rem;">
-                    Veredas - Gestão de Projetos
-                </h2>
-                """,
-                unsafe_allow_html=True
-            )
-
             st.write("")
 
             # Formulário de autenticação.
@@ -486,105 +475,6 @@ def login():
                 )
 
 
-
-# def login():
-
-#     # st.image("images/logo_ISPN_horizontal_ass.png", width=300)
-    
-#     # Exibe o logo
-#     container_logo = st.container(horizontal=True, horizontal_alignment="center")
-#     container_logo.image("images/ieb_logo.svg", width=300)
-
-#     st.write('')
-#     st.write('')
-#     st.write('')
-#     st.write('')
-#     st.write('')
-
-#     # CSS para centralizar e estilizar
-#     st.markdown(
-#         """
-#         <h2 style='text-align: center; color: slategray; font-size: 3rem'>
-#             Veredas - Gestão de Projetos
-#         </h2>
-#         """,
-#         unsafe_allow_html=True
-#     )
-
-#     # Pula 7 linhas
-#     for _ in range(7):
-#         st.write('')
-
-#     esq, centro, dir = st.columns([4, 2, 4])
-
-#     with centro.form("login_form", border=False):
-#         # Campo de e-mail
-#         email_input = st.text_input("E-mail", width="stretch")
-
-#         # Campo de senha
-#         password = st.text_input("Senha", type="password", width="stretch")
-
-#         if st.form_submit_button("Entrar", type="primary"):
-#             # Busca apenas pelo e-mail
-#             usuario_encontrado = col_pessoas.find_one({
-#                 "e_mail": {"$regex": f"^{email_input.strip()}$", "$options": "i"}
-#             })
-
-#             # Salva o email para possível recuperação de senha
-#             st.session_state["email_para_recuperar"] = email_input.strip()
-
-#             if usuario_encontrado:
-#                 senha_hash = usuario_encontrado.get("senha")
-
-#                 # Forma segura: só aceita hashes válidos (bytes)
-#                 if isinstance(senha_hash, bytes) and bcrypt.checkpw(password.encode("utf-8"), senha_hash):
-#                     if usuario_encontrado.get("status", "").lower() != "ativo":
-#                         with st.container(width="stretch"):
-#                             st.error("Usuário inativo. Entre em contato com o a equipe do CEPF.")
-
-#                         st.stop()
-
-#                     # tipo_usuario = usuario_encontrado.get("tipo_usuario", [])
-#                     tipo_usuario = usuario_encontrado.get("tipo_usuario", "")
-
-
-#                     # Autentica
-#                     st.session_state["logged_in"] = True
-#                     st.session_state["tipo_usuario"] = tipo_usuario
-#                     st.session_state["nome"] = usuario_encontrado.get("nome_completo")
-#                     # st.session_state["cpf"] = usuario_encontrado.get("CPF")
-#                     st.session_state["id_usuario"] = usuario_encontrado.get("_id")
-#                     st.session_state["projetos"] = usuario_encontrado.get("projetos_ids", [])
-#                     st.rerun()
-#                 else:
-#                     # Senha inválida ou não hashada corretamente
-#                     st.error("E-mail ou senha inválidos!", width=300)
-#             else:
-#                 st.error("E-mail ou senha inválidos!", width=300)
-
-#         st.write('')
-#         st.write('')
-
-
-#     with centro.container(horizontal=True, horizontal_alignment="left", gap="large"):
-
-#         # Botão para recuperar senha
-#         st.button(
-#             "Esqueci a senha", 
-#             key="forgot_password", 
-#             type="tertiary", 
-#             on_click=recuperar_senha_dialog
-#         )
-
-        
-
-#         # Botão de primeiro acesso
-#         st.button(
-#             "Primeiro acesso", 
-#             key="primeiro_acesso", 
-#             type="tertiary", 
-#             on_click=primeiro_acesso_dialog
-#         )
 
 
 
