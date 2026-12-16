@@ -31,15 +31,12 @@ st.markdown(
 
 st.markdown("<br><br>", unsafe_allow_html=True)
 
+
 st.markdown(
     """
-    <div style='text-align: center; font-size: 18px'>
-        <a href="https://valid-veredas.streamlit.app" target="_self">
-            Voltar para tela de login (valid)
-        </a>
-        <br><br>
+    <div style="text-align: center; font-size: 18px;">
         <a href="https://veredas.streamlit.app" target="_self">
-            Voltar para tela de login (pro)
+            Voltar para tela de login
         </a>
     </div>
     """,

@@ -1,5 +1,5 @@
 import streamlit as st
-from funcoes_auxiliares import conectar_mongo_cepf_gestao
+from funcoes_auxiliares import conectar_mongo_cepf_gestao, logo_sidebar
 import pandas as pd
 import bson
 import time
@@ -56,7 +56,9 @@ if "form_projeto" not in st.session_state:
 # INTERFACE
 ###########################################################################################################
 
-st.logo("images/ieb_logo.svg", size="large")
+logo_sidebar()
+
+
 st.header("Novo projeto")
 
 st.write(

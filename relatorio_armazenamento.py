@@ -1,5 +1,5 @@
 import streamlit as st
-from funcoes_auxiliares import conectar_mongo_cepf_gestao  # Função personalizada para conectar ao MongoDB
+from funcoes_auxiliares import conectar_mongo_cepf_gestao, logo_sidebar
 import plotly.graph_objects as go
 
 
@@ -31,7 +31,9 @@ db = conectar_mongo_cepf_gestao()
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 st.header('Armazenamento do banco de dados')
 

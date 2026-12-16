@@ -1,5 +1,5 @@
 import streamlit as st
-from funcoes_auxiliares import conectar_mongo_cepf_gestao  
+from funcoes_auxiliares import conectar_mongo_cepf_gestao, logo_sidebar
 import pandas as pd
 import plotly.express as px
 from datetime import datetime, timedelta
@@ -26,7 +26,9 @@ db = conectar_mongo_cepf_gestao()
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 st.header('Relatório de acessos')
 

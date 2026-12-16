@@ -3,7 +3,8 @@ from funcoes_auxiliares import (
     conectar_mongo_cepf_gestao, 
     obter_servico_drive, 
     obter_pasta_projeto, 
-    add_permissao_drive
+    add_permissao_drive,
+    logo_sidebar
 )
 import pandas as pd
 from bson import ObjectId
@@ -274,7 +275,9 @@ def editar_pessoa(_id: str):
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 st.header('Beneficiários(as)')
 

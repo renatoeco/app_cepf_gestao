@@ -1,5 +1,5 @@
 import streamlit as st
-from funcoes_auxiliares import conectar_mongo_cepf_gestao, calcular_status_projetos
+from funcoes_auxiliares import conectar_mongo_cepf_gestao, calcular_status_projetos, logo_sidebar
 # import plotly.express as px
 import pandas as pd
 
@@ -138,7 +138,9 @@ if not df_projetos.empty:
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 # Título da página
 st.header("Projetos")

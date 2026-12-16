@@ -1,5 +1,5 @@
 import streamlit as st
-from funcoes_auxiliares import conectar_mongo_cepf_gestao  # Função personalizada para conectar ao MongoDB
+from funcoes_auxiliares import conectar_mongo_cepf_gestao, logo_sidebar
 import pandas as pd
 import time
 import datetime
@@ -77,7 +77,9 @@ if "_id" in df_doadores.columns:
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 # Título da página
 st.header("Gerenciar Ciclos de Investimento")

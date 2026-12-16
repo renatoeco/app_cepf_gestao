@@ -16,7 +16,8 @@ from funcoes_auxiliares import (
     obter_pasta_locais,
     obter_pasta_projeto,
     enviar_arquivo_drive,
-    gerar_link_drive
+    gerar_link_drive,
+    logo_sidebar
 )
 
 
@@ -911,7 +912,9 @@ def dialog_mapas():
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 # Título da página e identificação
 col_titulo, col_identificacao = st.columns([3, 2])

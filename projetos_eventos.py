@@ -417,7 +417,9 @@ def montar_eventos_calendario(
 ###########################################################################################################
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 # Título da página e identificação
 col_titulo, col_identificacao = st.columns([3, 2])

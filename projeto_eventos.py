@@ -11,6 +11,7 @@ import streamlit_antd_components as sac
 from funcoes_auxiliares import (
     conectar_mongo_cepf_gestao,
     sidebar_projeto,
+    logo_sidebar
 )
 
 
@@ -412,7 +413,9 @@ cor_demais_projetos = "#2F5BA1B2"
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 # Título da página e identificação
 col_titulo, col_identificacao = st.columns([3, 2])

@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import folium
 from streamlit_folium import st_folium
-from funcoes_auxiliares import conectar_mongo_cepf_gestao
+from funcoes_auxiliares import conectar_mongo_cepf_gestao, logo_sidebar
 
 
 
@@ -54,7 +54,8 @@ def notificar_mapa(mensagem: str):
 # INTERFACE
 ###########################################################################################################
 
-st.logo("images/ieb_logo.svg", size="large")
+st.logo("images/logo_gestao.png", size="large")
+
 st.header("Mapa de projetos")
 
 st.write('')

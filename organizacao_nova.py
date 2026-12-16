@@ -1,6 +1,6 @@
 
 import streamlit as st
-from funcoes_auxiliares import conectar_mongo_cepf_gestao, limpar_e_validar_cep  # Funções personalizadas
+from funcoes_auxiliares import conectar_mongo_cepf_gestao, limpar_e_validar_cep, logo_sidebar
 import pandas as pd
 import locale
 import re
@@ -194,7 +194,9 @@ if st.session_state.limpar_form_organizacao:
 ###########################################################################################################
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 # Título da página
 st.header("Nova Organização")

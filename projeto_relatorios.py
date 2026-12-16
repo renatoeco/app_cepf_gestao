@@ -32,7 +32,8 @@ from funcoes_auxiliares import (
     obter_pasta_relatorios,
     enviar_arquivo_drive,
     gerar_link_drive,
-    enviar_email
+    enviar_email,
+    logo_sidebar
 )
 
 
@@ -3109,7 +3110,9 @@ logo_ieb = "https://iieb.org.br/wp-content/uploads/2021/02/IEB-logo.svg"
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 # Título da página e identificação
 col_titulo, col_identificacao = st.columns([3, 2])

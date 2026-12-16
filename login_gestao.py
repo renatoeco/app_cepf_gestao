@@ -371,7 +371,7 @@ def login():
 
             # Logo institucional centralizada.
             with st.container(horizontal=True, horizontal_alignment="center"):
-                st.image("images/logo_login_gestao.png", width=350)
+                st.image("images/logo_gestao.png", width=350)
 
             st.write("")
             st.write("")

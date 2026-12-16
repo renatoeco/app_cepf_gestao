@@ -1,5 +1,11 @@
 import streamlit as st
-from funcoes_auxiliares import conectar_mongo_cepf_gestao, obter_servico_drive, obter_pasta_projeto, add_permissao_drive
+from funcoes_auxiliares import (
+    conectar_mongo_cepf_gestao, 
+    obter_servico_drive, 
+    obter_pasta_projeto, 
+    add_permissao_drive,
+    logo_sidebar
+)
 import pandas as pd
 import locale
 import re
@@ -172,7 +178,9 @@ projetos = df_projetos["codigo"].unique().tolist()
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 # Título da página
 st.header("Convidar pessoas")

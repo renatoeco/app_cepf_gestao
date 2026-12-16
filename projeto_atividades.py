@@ -10,7 +10,8 @@ from funcoes_auxiliares import (
     gerar_link_drive,
     sidebar_projeto,
     enviar_email,
-    calcular_status_atividade
+    calcular_status_atividade,
+    logo_sidebar
 )
 
 
@@ -2347,7 +2348,9 @@ usuario_interno = st.session_state.tipo_usuario in ["admin", "equipe"]
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 
 

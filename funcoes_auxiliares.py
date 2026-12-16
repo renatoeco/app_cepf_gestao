@@ -30,7 +30,7 @@ def logo_sidebar():
     """
     Exibe o logo no sidebar.
     """
-    st.logo("images/logo_login_gestao_big.png", size='large')
+    st.logo("images/logo_gestao.png", size='large')
 
 
 

@@ -1,5 +1,5 @@
 import streamlit as st
-from funcoes_auxiliares import conectar_mongo_cepf_gestao, limpar_e_validar_cep
+from funcoes_auxiliares import conectar_mongo_cepf_gestao, limpar_e_validar_cep, logo_sidebar
 import pandas as pd
 import time
 import re
@@ -464,7 +464,9 @@ df_organizacoes["quantidade_projetos"] = (
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 # Título da página
 st.header("Organizações")

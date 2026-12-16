@@ -1,5 +1,5 @@
 import streamlit as st
-from funcoes_auxiliares import conectar_mongo_cepf_gestao  # Função personalizada para conectar ao MongoDB
+from funcoes_auxiliares import conectar_mongo_cepf_gestao, logo_sidebar
 import pandas as pd
 from bson import ObjectId
 import time
@@ -282,7 +282,9 @@ def confirmar_exclusao_pergunta(pergunta_atual, perguntas, edital_selecionado):
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 st.header('Cadastros auxiliares')
 

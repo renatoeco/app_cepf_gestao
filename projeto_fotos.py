@@ -5,6 +5,7 @@ import re
 from funcoes_auxiliares import (
     conectar_mongo_cepf_gestao,
     sidebar_projeto,
+    logo_sidebar
 )
 
 
@@ -114,7 +115,7 @@ projeto = df_projeto.iloc[0].to_dict()
 
 sidebar_projeto()
 
-st.logo("images/ieb_logo.svg", size="large")
+logo_sidebar()
 
 col_titulo, col_identificacao = st.columns([3, 2])
 

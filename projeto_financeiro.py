@@ -28,7 +28,8 @@ from funcoes_auxiliares import (
     valor_por_extenso,
     numero_ordinal_pt,
     data_extenso_pt,
-    enviar_email
+    enviar_email,
+    logo_sidebar
 )
 
 
@@ -1411,7 +1412,9 @@ def dialog_relatos_fin():
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 # Título da página e identificação
 col_titulo, col_identificacao = st.columns([3, 2])

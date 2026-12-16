@@ -15,7 +15,8 @@ from funcoes_auxiliares import (
     obter_pasta_projeto,
     obter_servico_drive,
     enviar_arquivo_drive,
-    gerar_link_drive
+    gerar_link_drive,
+    logo_sidebar
 )
 
 
@@ -220,7 +221,9 @@ def renderizar_plano_mitigacao(
 
 
 # Logo do sidebar
-st.logo("images/ieb_logo.svg", size='large')
+logo_sidebar()
+
+
 
 # Título da página e identificação
 col_titulo, col_identificacao = st.columns([3, 2])
